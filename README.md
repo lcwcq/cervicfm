@@ -7,8 +7,6 @@
 2. **特征维数**：1024（CLS 特征 `[1024]`，patch 特征 `[196, 1024]`）；
 3. **PCA 热力图**：patch 特征的主成分分析（PCA）可视化图，与原图并排保存。
 
-模型加载、预处理和热力图方法与主项目中的 `extract_features_benchmark2.py`、`visualize_heatmaps_7models_2.py` 保持一致。
-
 ## 目录结构
 
 ```
@@ -126,7 +124,7 @@ PCA 热力图结果（左：原图，右：热力图）：
 
 - **模型加载**：由 `configs/vitl_im1k_lin834.yaml` 构建 ViT-L/16，读取 checkpoint 中的 `teacher` 条目并去掉 `module.` / `backbone.` 前缀后加载。加载链路与官方 `build_model_for_eval` 相同（meta 设备构建 → `to_empty` → 加载权重），区别仅在于目标设备可作为参数传入，因此在没有 GPU 的机器上也能运行。
 - **特征提取**：预处理为 `Resize(256, bicubic)` + `CenterCrop(224)` + ImageNet 归一化，取 `forward_features()` 输出的 `x_norm_clstoken`（全局特征）和 `x_norm_patchtokens`（patch 特征），与基准实验的特征提取流程一致。
-- **PCA 热力图**：与论文图表脚本 `visualize_heatmaps_7models_2.py` 的渲染流程相同（在示例图上逐像素比对结果一致）。模型采用 RoPE 位置编码，支持任意长宽的输入，因此保持原图长宽比把短边缩放到 448（两边均取 16 的整数倍，不裁剪）。对 patch 特征做主成分分析 `PCA(n_components=3, whiten=True)`，把前三个主成分用 `sigmoid(x * 2.0)` 映射为 RGB 颜色，再以最近邻插值放大回原图尺寸。颜色相近的区域表示模型提取到的特征相近。它不是 Transformer 的注意力权重，因此图中只有颜色差异，没有数值含义。
+- **PCA 热力图**：模型采用 RoPE 位置编码，支持任意长宽的输入，因此保持原图长宽比把短边缩放到 448（两边均取 16 的整数倍，不裁剪）。对 patch 特征做主成分分析 `PCA(n_components=3, whiten=True)`，把前三个主成分用 `sigmoid(x * 2.0)` 映射为 RGB 颜色，再以最近邻插值放大回原图尺寸。颜色相近的区域表示模型提取到的特征相近。它不是 Transformer 的注意力权重，因此图中只有颜色差异，没有数值含义。
 - 分辨率与高亮范围的关系：把 `--vis-size` 调大可以得到更细的网格，但小图会被放大很多，超出了模型训练时看到的尺度，细胞周围的背景也会被当成目标，高亮区域因此比真实细胞大。在示例图上测得的高亮面积与真实染色面积之比：448 时为 0.98，672 时为 1.20，896 时为 1.32。因此默认使用 448。
 - **精度**：GPU 上按配置使用 bf16 autocast（与基准实验相同）；CPU 上使用 fp32。
 

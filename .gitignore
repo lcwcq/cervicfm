@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# 1.4 GB checkpoint: too large for GitHub, place it manually (see README.md)
+weights/*.pth
+
+# inference outputs (only the bundled example figure is tracked)
+output/*
+!output/2304179_C000082C_216_heatmap.png

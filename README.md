@@ -49,7 +49,7 @@ pip install -r requirements.txt
 python infer_CerviCFM.py
 
 # 任意图片路径
-python infer_CerviCFM.py D:\path\to\any\cell.png
+python infer_CerviCFM.py cell.png
 
 # 指定输出目录
 python infer_CerviCFM.py cell.jpg --output output2

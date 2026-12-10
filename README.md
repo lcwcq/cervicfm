@@ -130,4 +130,4 @@ PCA 热力图结果（左：原图，右：热力图）：
 
 ## 许可证
 
-`dinov3/` 目录下的代码遵循 DINOv3 License，详见 `LICENSE.md`。
+遵循 DINOv3 License，详见 `LICENSE`。
